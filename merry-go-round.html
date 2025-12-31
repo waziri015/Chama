@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Merry-Go-Round Chama</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; }
+    input, button { padding: 10px; width: 100%; margin-top: 10px; }
+    ul { padding-left: 20px; }
+    .result { margin-top: 15px; font-weight: bold; }
+    .admin { margin-top: 30px; border-top: 1px solid #ccc; padding-top: 15px; }
+  </style>
+</head>
+<body>
+
+<h2>🎠 Merry-Go-Round Month Assignment</h2>
+
+<input id="name" placeholder="Enter your name" />
+<button onclick="assignMonth()">Get My Month</button>
+
+<div class="result" id="result"></div>
+
+<h3>📋 Assigned Months</h3>
+<ul id="list"></ul>
+
+<div class="admin">
+  <h3>🔐 Admin Panel</h3>
+  <input id="adminPassword" type="password" placeholder="Enter admin password" />
+  <button onclick="adminReset()">Refresh / Reset All</button>
+</div>
+
+<script>
+// List of months available for assignment
+const months = [
+  "January", "February", "March", "April", "May",
+  "June", "July", "August", "September", "October"
+];
+
+// Admin password for resetting data
+const ADMIN_PASSWORD = "Waziri015";
+
+// Get stored data from localStorage (if any)
+function getData() {
+  return JSON.parse(localStorage.getItem("chamaData")) || [];
+}
+
+// Save data to localStorage
+function saveData(data) {
+  localStorage.setItem("chamaData", JSON.stringify(data));
+}
+
+// Function to assign a random month to the user
+function assignMonth() {
+  const name = document.getElementById("name").value.trim();
+  
+  // Check if the name is entered
+  if (!name) return alert("Please enter your name");
+
+  let data = getData();
+
+  // Check if the user has already been assigned a month
+  if (data.find(d => d.name.toLowerCase() === name.toLowerCase())) {
+    return alert("You have already been assigned a month.");
+  }
+
+  // Get all used months and find the available ones
+  const usedMonths = data.map(d => d.month);
+  const available = months.filter(m => !usedMonths.includes(m));
+
+  // If no months are available, show a message
+  if (available.length === 0) {
+    return alert("All months have been assigned.");
+  }
+
+  // Randomly select a month from the available months
+  const month = available[Math.floor(Math.random() * available.length)];
+  const time = new Date().toLocaleString();
+
+  // Add the new assignment to the data
+  data.push({ name, month, time });
+  saveData(data);
+
+  // Prepare a message to share on WhatsApp
+  const message = `🎉 Merry-Go-Round Chama\n👤 ${name}\n📅 ${month}\n⏰ ${time}`;
+  document.getElementById("result").innerHTML =
+    `${name}, your month is <b>${month}</b><br><br>
+     <a href="https://wa.me/?text=${encodeURIComponent(message)}" target="_blank">
+       📲 Share to WhatsApp
+     </a>`;
+
+  // Re-render the list of assigned months
+  renderList();
+}
+
+// Function to render the list of assigned months
+function renderList() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";  // Clear the current list
+
+  // Get all data and display it
+  const data = getData();
+  data.forEach(d => {
+    const li = document.createElement("li");
+    li.textContent = `${d.name} → ${d.month}`;
+    list.appendChild(li);
+  });
+}
+
+// Function to reset all assignments (admin only)
+function adminReset() {
+  const password = document.getElementById("adminPassword").value;
+
+  // Check if the entered password is correct
+  if (password !== ADMIN_PASSWORD) {
+    alert("Incorrect admin password!");
+    return;
+  }
+
+  // Confirm reset action
+  if (confirm("Are you sure you want to reset all assignments?")) {
+    // Clear all data from localStorage
+    localStorage.removeItem("chamaData");
+    document.getElementById("adminPassword").value = "";  // Clear the password field
+
+    // Clear the result and re-render the list
+    document.getElementById("result").innerHTML = "";
+    renderList();
+
+    // Show a confirmation message
+    alert("All assignments have been reset.");
+  }
+}
+
+// Initial render of the assigned list when the page is loaded
+renderList();
+</script>
+
+</body>
+</html>
